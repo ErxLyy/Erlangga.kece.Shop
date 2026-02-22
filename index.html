@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Erlangga.shop - MAX LEVEL</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
+
+body{
+background:linear-gradient(-45deg,#0a192f,#112240,#0f3460,#16213e);
+background-size:400% 400%;
+animation:bg 10s ease infinite;
+color:white;
+overflow-x:hidden;
+}
+
+@keyframes bg{
+0%{background-position:0% 50%}
+50%{background-position:100% 50%}
+100%{background-position:0% 50%}
+}
+
+header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:15px 20px;
+background:rgba(0,0,0,0.4);
+backdrop-filter:blur(10px);
+position:sticky;
+top:0;
+z-index:10;
+}
+
+.logo{
+font-size:22px;
+font-weight:bold;
+color:#00b4ff;
+}
+
+.cart-btn{
+background:#00b4ff;
+padding:8px 15px;
+border-radius:8px;
+cursor:pointer;
+}
+
+.search{
+text-align:center;
+margin:20px;
+}
+
+.search input{
+padding:8px;
+width:80%;
+max-width:300px;
+border-radius:8px;
+border:none;
+}
+
+.container{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+gap:15px;
+padding:20px;
+}
+
+.card{
+background:rgba(255,255,255,0.05);
+backdrop-filter:blur(8px);
+border-radius:15px;
+padding:10px;
+text-align:center;
+transition:0.3s;
+}
+
+.card:hover{
+transform:translateY(-5px) scale(1.03);
+box-shadow:0 0 15px #00b4ff;
+}
+
+.card img{
+width:100%;
+border-radius:10px;
+cursor:pointer;
+}
+
+.price{color:#00b4ff;font-weight:bold;margin:5px 0}
+.rating{color:gold;font-size:14px}
+
+button{
+margin-top:5px;
+padding:6px 10px;
+border:none;
+border-radius:6px;
+background:#00b4ff;
+color:white;
+cursor:pointer;
+}
+
+#popup{
+display:none;
+position:fixed;
+inset:0;
+background:rgba(0,0,0,0.8);
+justify-content:center;
+align-items:center;
+}
+
+#popup img{
+width:300px;
+border-radius:15px;
+}
+
+#cartBox{
+display:none;
+position:fixed;
+right:10px;
+top:60px;
+background:#112240;
+padding:15px;
+border-radius:10px;
+width:260px;
+max-height:400px;
+overflow:auto;
+}
+
+.checkout{
+background:#00ff88;
+color:black;
+margin-top:10px;
+}
+
+.toast{
+position:fixed;
+bottom:20px;
+left:50%;
+transform:translateX(-50%);
+background:#00b4ff;
+padding:10px 20px;
+border-radius:20px;
+display:none;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="logo">💙 Erlangga.shop</div>
+<div class="cart-btn" onclick="toggleCart()">🛒 (<span id="count">0</span>)</div>
+</header>
+
+<div class="search">
+<input type="text" placeholder="Cari produk..." onkeyup="search(this.value)">
+</div>
+
+<div class="container" id="products"></div>
+
+<div id="popup" onclick="tutup()">
+<img id="popupImg">
+</div>
+
+<div id="cartBox">
+<h3>Keranjang</h3>
+<div id="cartItems"></div>
+<h4>Total: Rp <span id="total">0</span></h4>
+<button class="checkout" onclick="checkout()">Checkout</button>
+</div>
+
+<div class="toast" id="toast">Ditambahkan ke keranjang</div>
+
+<script>
+let nomor="62895365451079";
+let cart=[];
+let products=[
+{name:"Baju Street",price:150000},
+{name:"Celana Jeans",price:200000},
+{name:"Sepatu Sport",price:320000},
+{name:"Sendal Santai",price:90000},
+{name:"Sempak Premium",price:60000},
+{name:"Kaos Dalam",price:50000},
+{name:"Baju Hoodie",price:180000},
+{name:"Celana Cargo",price:210000}
+];
+
+function render(list){
+let html="";
+list.forEach((p,i)=>{
+html+=`
+<div class="card">
+<img src="https://picsum.photos/200?random=${i}" onclick="zoom(this.src)">
+<h4>${p.name}</h4>
+<div class="price">Rp ${p.price.toLocaleString()}</div>
+<div class="rating">⭐⭐⭐⭐☆</div>
+<button onclick="addCart(${i})">Tambah</button>
+</div>`;
+});
+document.getElementById("products").innerHTML=html;
+}
+
+function addCart(i){
+cart.push(products[i]);
+updateCart();
+toast();
+}
+
+function updateCart(){
+document.getElementById("count").innerText=cart.length;
+let html="";
+let total=0;
+cart.forEach((p,index)=>{
+total+=p.price;
+html+=`<div>${p.name} - Rp ${p.price.toLocaleString()}</div>`;
+});
+document.getElementById("cartItems").innerHTML=html;
+document.getElementById("total").innerText=total.toLocaleString();
+}
+
+function checkout(){
+let text="Halo saya mau pesan:%0A";
+cart.forEach(p=>{
+text+=p.name+" - Rp "+p.price+"%0A";
+});
+window.open("https://wa.me/"+nomor+"?text="+text);
+}
+
+function toggleCart(){
+let box=document.getElementById("cartBox");
+box.style.display=box.style.display==="block"?"none":"block";
+}
+
+function zoom(src){
+document.getElementById("popup").style.display="flex";
+document.getElementById("popupImg").src=src;
+}
+
+function tutup(){
+document.getElementById("popup").style.display="none";
+}
+
+function search(q){
+q=q.toLowerCase();
+let filtered=products.filter(p=>p.name.toLowerCase().includes(q));
+render(filtered);
+}
+
+function toast(){
+let t=document.getElementById("toast");
+t.style.display="block";
+setTimeout(()=>{t.style.display="none"},1500);
+}
+
+render(products);
+</script>
+
+</body>
+</html>
